@@ -15,7 +15,7 @@ CREATE TABLE debits_new (
     place_id INTEGER NULL REFERENCES places(id),
     concept TEXT,
     amount REAL NOT NULL,
-    method TEXT NOT NULL DEFAULT 'debit',
+    method VARCHAR(6) NOT NULL,
     observations TEXT,
     expensed_at DATE NOT NULL,
     created_at TIMESTAMP NOT NULL
@@ -26,3 +26,5 @@ ALTER TABLE debits_new RENAME TO debits;
 COMMIT;
 "
 ```
+
+> **Corrección (2026-11-21):** la versión original de esta migración definía `method TEXT NOT NULL DEFAULT 'debit'`. Era incorrecto: el valor por defecto se aplica en el lado de Python (`default=DebitMethod.DEBIT`, no hay `server_default`), y SQLAlchemy guarda el **nombre** del enum en mayúsculas (`DEBIT`, `CREDIT`, `CASH`), por lo que una fila con `'debit'` en minúscula no se podría leer. La columna queda como `VARCHAR(6) NOT NULL` sin default, igual que la crea `Base.metadata.create_all`.

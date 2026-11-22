@@ -100,8 +100,8 @@ See [backend/app/models/SCHEMA.md](backend/app/models/SCHEMA.md) for complete da
 ## Naming Conventions
 
 - Use `snake_case` for database fields.
-- Use `_at` suffix for timestamps (e.g., `credited_at`, `debited_at`).
-- Use singular resource names in database tables.
+- Use `_at` suffix for timestamps (e.g., `credited_at`, `expensed_at`).
+- Use plural resource names in database tables (e.g., `debits`, `credits`, `categories`).
 - Keep naming consistent between backend and frontend when possible.
 
 ---
@@ -139,7 +139,7 @@ The API is protected with HTTP Basic Authentication using [Flask-HTTPAuth](https
 ### Usage
 
 1. **First Load**: User sees LoginModal requesting username/password
-2. **Validation**: Frontend validates credentials by attempting GET `/version`
+2. **Validation**: Frontend validates credentials by attempting GET `/auth/verify` (`/version` is public, so it cannot validate credentials)
 3. **Storage**: Valid credentials are saved to localStorage
 4. **Requests**: All subsequent API calls include the Authorization header automatically
 5. **401 Handling**: If credentials become invalid, user is prompted to re-login
