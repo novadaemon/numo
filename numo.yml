@@ -16,7 +16,7 @@ tags:
   - name: Categories
     description: Manage expense categories
   - name: Concepts
-    description: Manage expense concepts
+    description: Manage the catalog of expense concepts used as autocomplete suggestions. Debits store the concept as free text (no foreign key), so editing or deleting a concept does not affect existing debits.
   - name: Places
     description: Manage transaction places/locations
   - name: Debits
@@ -823,6 +823,7 @@ paths:
                 concept:
                   type: string
                   maxLength: 255
+                  description: Free-text concept of the expense (not a reference to the concepts catalog)
                 amount:
                   type: number
                   format: float
@@ -1174,6 +1175,7 @@ components:
 
     Concept:
       type: object
+      description: Catalog entry used to suggest values for the free-text `concept` field of debits. Not referenced by debits through a foreign key.
       properties:
         id:
           type: integer
@@ -1257,7 +1259,7 @@ components:
           type: string
           maxLength: 255
           nullable: true
-          description: Concept or description of the expense
+          description: Free-text concept of the expense. Not a reference to the concepts catalog, which only provides autocomplete suggestions
         amount:
           type: number
           format: float
@@ -1308,7 +1310,7 @@ components:
           type: string
           maxLength: 255
           nullable: true
-          description: Concept or description of the expense
+          description: Free-text concept of the expense. Not a reference to the concepts catalog, which only provides autocomplete suggestions
         amount:
           type: number
           format: float

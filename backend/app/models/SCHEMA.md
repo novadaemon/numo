@@ -2,6 +2,8 @@
 
 ## concepts
 
+Catalog of suggested values for `debits.concept`. It is used only for autocomplete in the frontend: there is **no foreign key** between `debits` and `concepts`, so renaming or deleting a concept does not change existing debits.
+
 | field | type        | nullable | index   |
 | ----- | ----------- | -------- | ------- |
 | id    | integer     | no       | primary |
@@ -34,7 +36,7 @@
 | id           | integer       | no       | primary | Unique identifier                     |
 | category_id  | integer       | no       | index   | Reference to categories               |
 | place_id     | integer       | yes      | index   | Reference to places (optional)        |
-| concept      | varchar(255)  | yes      |         | Concept or description of the expense |
+| concept      | varchar(255)  | yes      |         | Free text (not an FK to concepts)     |
 | amount       | float         | no       |         | Expense amount                        |
 | method       | enum          | no       |         | Payment method (debit, credit, cash)  |
 | observations | text          | yes      |         | Optional notes                        |
