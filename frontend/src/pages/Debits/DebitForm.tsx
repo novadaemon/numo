@@ -240,6 +240,10 @@ export function DebitForm({ debit, onOpenChange, onSuccess }: DebitFormProps) {
   }
 
   const handleCategoryChange = (value: string) => {
+    // Radix Select emite onValueChange('') desde su <select> nativo oculto cuando el
+    // valor se asigna antes de que existan las opciones (categorías aún cargando en
+    // modo edición). El usuario nunca puede elegir '' desde la UI, así que se ignora.
+    if (!value) return
     setFormData((prev) => ({
       ...prev,
       category_id: value,
