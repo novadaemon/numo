@@ -1,5 +1,5 @@
 import { useDashboardData } from '@/hooks'
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 
 interface CategoryExpensesChartProps {
   className?: string
@@ -60,7 +60,7 @@ export function CategoryExpensesChart({ className = '' }: CategoryExpensesChartP
             cx="50%"
             cy="50%"
             labelLine={false}
-            label={(entry) => `${entry.name} (${((entry.percent || 0) * 100).toFixed(0)}%)`}
+            label={(entry) => `${((entry.percent || 0) * 100).toFixed(0)}%`}
             outerRadius={100}
             fill="#8884d8"
             dataKey="value">
@@ -77,14 +77,13 @@ export function CategoryExpensesChart({ className = '' }: CategoryExpensesChartP
             }}
             contentStyle={{ backgroundColor: '#f3f4f6', border: '1px solid #e5e7eb' }}
           />
-          {/* <Legend
-            verticalAlign="bottom"
-            height={36}
-            formatter={(_, entry) => {
-              const data = entry?.payload as Record<string, unknown>
-              return data ? `${data.name}: $${(data.value as number).toFixed(2)}` : ''
-            }}
-          /> */}
+          <Legend
+            layout="vertical"
+            align="right"
+            verticalAlign="middle"
+            iconType="circle"
+            formatter={(value, entry) => <span style={{ color: entry.color }}>{value}</span>}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>
