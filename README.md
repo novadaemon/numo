@@ -47,6 +47,30 @@ cd frontend
 npm run build
 ```
 
+## 🌱 Seeders (Datos de Ejemplo)
+
+Los seeders cargan datos de ejemplo en la base de datos a partir de los archivos YAML de [backend/seeders/](./backend/seeders/). Se ejecutan dentro del contenedor del backend (debe estar levantado con `docker-compose up`):
+
+```bash
+docker-compose exec -T backend python seeders/seed.py
+```
+
+> ⚠️ **El seeder es destructivo**: elimina todas las tablas (`drop_all`), las vuelve a crear y carga los datos de los YAML. Cualquier dato existente se pierde. Si quieres conservarlo, haz antes una copia de `backend/data/numo.db`.
+
+Datos que se cargan:
+
+| Archivo          | Contenido           |
+| ---------------- | ------------------- |
+| `categories.yml` | Categorías de gasto |
+| `places.yml`     | Lugares             |
+| `concepts.yml`   | Conceptos           |
+| `debits.yml`     | Gastos de ejemplo   |
+| `credits.yml`    | Ingresos de ejemplo |
+
+Los gastos e ingresos que no indican `expensed_at` / `credited_at` en el YAML se crean con la fecha del día en que se ejecuta el seeder, por lo que aparecen en el dashboard del mes actual.
+
+Para personalizar los datos, edita los YAML y vuelve a ejecutar el comando. Más detalles en [backend/seeders/README.md](./backend/seeders/README.md).
+
 ## 🧪 Tests del Backend
 
 Los tests usan **pytest** y se ejecutan dentro del contenedor del backend (debe estar levantado con `docker-compose up`):
