@@ -129,9 +129,7 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <DataRefreshProvider>
-        <AppContent />
-      </DataRefreshProvider>
+      <AppContent />
     </AuthProvider>
   )
 }
