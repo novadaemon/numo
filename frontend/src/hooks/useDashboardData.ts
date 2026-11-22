@@ -1,3 +1,4 @@
+import { toLocalDateString } from '@/lib/utils'
 import { useDataRefresh } from '@/contexts'
 import { debitsService } from '@/services'
 import { Debit } from '@/types/models'
@@ -36,8 +37,8 @@ function getDateRange(period: DatePeriod): { startDate: string; endDate: string 
     const startDate = new Date(currentYear, currentMonth, 1)
     const endDate = new Date(currentYear, currentMonth + 1, 0)
     return {
-      startDate: startDate.toISOString().split('T')[0],
-      endDate: endDate.toISOString().split('T')[0],
+      startDate: toLocalDateString(startDate),
+      endDate: toLocalDateString(endDate),
     }
   }
 
