@@ -23,7 +23,7 @@ class Debit(Base):
     place_id = Column(Integer, ForeignKey('places.id'), nullable=True, index=True)
     concept = Column(String(255), nullable=True)
     amount = Column(Float, nullable=False)
-    method = Column(SQLEnum(DebitMethod), nullable=False, default=DebitMethod.CASH)
+    method = Column(SQLEnum(DebitMethod), nullable=False, default=DebitMethod.DEBIT)
     observations = Column(Text, nullable=True)
     expensed_at = Column(Date, nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

@@ -44,7 +44,7 @@ class DebitSchema(Schema):
             [m.value for m in DebitMethod],
             error="method must be one of: debit, credit, cash"
         ),
-        load_default='cash'
+        load_default='debit'
     )
     observations = fields.Str(
         allow_none=True,

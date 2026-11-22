@@ -56,7 +56,7 @@ Validates debit (expense) creation and update requests.
 - `place_id` (required, int): Reference to existing place (must be > 0)
 - `amount` (required, float): Expense amount (must be > 0)
 - `concept` (optional, str): Concept or description of the expense (max 255 chars)
-- `method` (optional, str): Payment method - one of `debit`, `credit`, `cash` (defaults to 'cash')
+- `method` (optional, str): Payment method - one of `debit`, `credit`, `cash` (defaults to 'debit')
 - `observations` (optional, str): Notes about the expense (max 500 chars)
 - `expensed_at` (required, date): When the expense occurred (ISO 8601 date format: YYYY-MM-DD)
 - `created_at` (read-only, datetime): Auto-generated timestamp when record was created (ISO 8601 format)

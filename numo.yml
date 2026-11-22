@@ -1322,7 +1322,8 @@ components:
             - debit
             - credit
             - cash
-          description: Payment method used for the transaction (defaults to 'cash' if not provided)
+          default: debit
+          description: Payment method used for the transaction (defaults to 'debit' if not provided)
         observations:
           type: string
           maxLength: 500

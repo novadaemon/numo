@@ -49,6 +49,22 @@ class TestDebitsEndpoints:
         assert 'id' in data
         assert 'expensed_at' in data
 
+    def test_create_debit_defaults_method_to_debit(self, client, category):
+        """Test that method defaults to 'debit' when not provided."""
+        from datetime import date
+        payload = {
+            'category_id': category.id,
+            'amount': 12.00,
+            'expensed_at': date.today().isoformat(),
+        }
+        response = client.post(
+            '/debits',
+            data=json.dumps(payload),
+            content_type='application/json'
+        )
+        assert response.status_code == 201
+        assert json.loads(response.data)['method'] == 'debit'
+
     def test_create_debit_minimal(self, client, category, place):
         """Test creating a debit with minimal required data."""
         from datetime import date
