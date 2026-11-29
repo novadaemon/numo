@@ -1,5 +1,5 @@
 import { useDashboardData } from '@/hooks'
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 
 interface CategoryExpensesChartProps {
   className?: string
@@ -76,13 +76,6 @@ export function CategoryExpensesChart({ className = '' }: CategoryExpensesChartP
               return value as string
             }}
             contentStyle={{ backgroundColor: '#f3f4f6', border: '1px solid #e5e7eb' }}
-          />
-          <Legend
-            layout="vertical"
-            align="right"
-            verticalAlign="middle"
-            iconType="circle"
-            formatter={(value, entry) => <span style={{ color: entry.color }}>{value}</span>}
           />
         </PieChart>
       </ResponsiveContainer>
