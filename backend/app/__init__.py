@@ -1,9 +1,32 @@
 """Flask application factory."""
 import os
+import secrets
+from datetime import timedelta
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from .database import init_db
 from .http.auth import auth
+
+
+def configure_session(app):
+    """Configure the signed session cookie used to authenticate the frontend."""
+    secret_key = os.getenv('NUMO_SECRET_KEY')
+    if not secret_key:
+        # Sessions will not survive a restart (and differ between workers)
+        print("[AUTH] WARNING: NUMO_SECRET_KEY is not set; using a random key")
+        secret_key = secrets.token_hex(32)
+
+    app.config.update(
+        SECRET_KEY=secret_key,
+        SESSION_COOKIE_NAME='numo_session',
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE='Lax',
+        # Secure cookies require HTTPS; plain HTTP is only expected in development
+        SESSION_COOKIE_SECURE=os.getenv('APP_ENV', 'production') != 'development',
+        PERMANENT_SESSION_LIFETIME=timedelta(
+            days=int(os.getenv('NUMO_SESSION_DAYS', '30'))
+        ),
+    )
 
 
 def create_app():
@@ -16,6 +39,9 @@ def create_app():
         "http://localhost:3000,http://localhost:5173"
     ).split(",")
     allowed_origins = [origin.strip() for origin in allowed_origins]
+    app.config['ALLOWED_ORIGINS'] = allowed_origins
+
+    configure_session(app)
 
     # Configure CORS for frontend development
     CORS(app, resources={

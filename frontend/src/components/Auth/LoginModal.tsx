@@ -2,12 +2,11 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { API_CONFIG } from '@/config'
 import { useAuth } from '@/contexts/AuthContext'
 import { useState } from 'react'
 
 export function LoginModal() {
-  const { setCredentials } = useAuth()
+  const { login } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -26,40 +25,19 @@ export function LoginModal() {
     setIsLoading(true)
 
     try {
-      // Test credentials by making a request to a protected endpoint
-      const auth = btoa(`${username}:${password}`)
-      const endpoint = `${API_CONFIG.baseURL}/auth/verify`
-      console.log('Attempting login with URL:', endpoint)
-
-      const response = await fetch(endpoint, {
-        method: 'GET',
-        headers: {
-          Authorization: `Basic ${auth}`,
-          'Content-Type': 'application/json',
-        },
-      })
-
-      console.log('Response status:', response.status)
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          setError('Invalid username or password')
-        } else {
-          setError(`Failed to validate credentials (${response.status})`)
-        }
-        setIsLoading(false)
-        return
-      }
-
-      // Credentials are valid, save them
-      console.log('Login successful, saving credentials')
-      setCredentials(username, password)
-      setIsLoading(false)
+      // The backend validates the credentials and sets an HttpOnly session cookie
+      await login(username, password)
     } catch (err) {
-      console.error('Error validating credentials:', err)
-      setError(
-        `Failed to connect to the server: ${err instanceof Error ? err.message : String(err)}`
-      )
+      const status = (err as { status?: number })?.status
+      if (status === 401) {
+        setError('Invalid username or password')
+      } else if (status) {
+        setError(`Failed to validate credentials (${status})`)
+      } else {
+        setError(
+          `Failed to connect to the server: ${err instanceof Error ? err.message : String(err)}`
+        )
+      }
       setIsLoading(false)
     }
   }

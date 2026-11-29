@@ -8,11 +8,13 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Menu } from 'lucide-react'
+import { useAuth } from '@/contexts'
+import { LogOut, Menu } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export function HeaderMenu() {
   const navigate = useNavigate()
+  const { logout } = useAuth()
 
   const handleExpenses = () => {
     navigate('/debits')
@@ -63,6 +65,11 @@ export function HeaderMenu() {
             <DropdownMenuItem onClick={handleConcepts}>Conceptos</DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => void logout()}>
+          <LogOut className="mr-2 h-4 w-4" />
+          Cerrar sesión
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

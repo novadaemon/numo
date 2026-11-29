@@ -3,6 +3,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useDataRefresh } from '@/contexts'
+import { toLocalDateString } from '@/lib/utils'
 import { creditsService } from '@/services'
 import { Credit } from '@/types'
 import { useEffect, useState } from 'react'
@@ -31,7 +32,7 @@ export function CreditForm({ credit, onOpenChange, onSuccess }: CreditFormProps)
   const [formData, setFormData] = useState({
     amount: '',
     observations: '',
-    credited_at: new Date().toISOString().slice(0, 10),
+    credited_at: toLocalDateString(),
   })
   const [errors, setErrors] = useState<FormErrors>({})
 

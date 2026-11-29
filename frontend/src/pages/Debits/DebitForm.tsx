@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useDataRefresh } from '@/contexts'
+import { toLocalDateString } from '@/lib/utils'
 import { categoriesService, conceptsService, debitsService, placesService } from '@/services'
 import { Category, Concept, Debit, Place } from '@/types'
 import { Plus } from 'lucide-react'
@@ -83,7 +84,7 @@ export function DebitForm({ debit, onOpenChange, onSuccess }: DebitFormProps) {
     amount: '',
     method: 'debit',
     observations: '',
-    expensed_at: new Date().toISOString().slice(0, 10),
+    expensed_at: toLocalDateString(),
   })
   const [errors, setErrors] = useState<FormErrors>({})
 
@@ -159,7 +160,7 @@ export function DebitForm({ debit, onOpenChange, onSuccess }: DebitFormProps) {
         amount: '',
         method: 'debit',
         observations: '',
-        expensed_at: new Date().toISOString().slice(0, 10),
+        expensed_at: toLocalDateString(),
       })
       setErrors({})
     }
@@ -239,6 +240,10 @@ export function DebitForm({ debit, onOpenChange, onSuccess }: DebitFormProps) {
   }
 
   const handleCategoryChange = (value: string) => {
+    // Radix Select emite onValueChange('') desde su <select> nativo oculto cuando el
+    // valor se asigna antes de que existan las opciones (categorías aún cargando en
+    // modo edición). El usuario nunca puede elegir '' desde la UI, así que se ignora.
+    if (!value) return
     setFormData((prev) => ({
       ...prev,
       category_id: value,

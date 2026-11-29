@@ -100,8 +100,8 @@ See [backend/app/models/SCHEMA.md](backend/app/models/SCHEMA.md) for complete da
 ## Naming Conventions
 
 - Use `snake_case` for database fields.
-- Use `_at` suffix for timestamps (e.g., `credited_at`, `debited_at`).
-- Use singular resource names in database tables.
+- Use `_at` suffix for timestamps (e.g., `credited_at`, `expensed_at`).
+- Use plural resource names in database tables (e.g., `debits`, `credits`, `categories`).
 - Keep naming consistent between backend and frontend when possible.
 
 ---
@@ -117,39 +117,47 @@ See [backend/app/models/SCHEMA.md](backend/app/models/SCHEMA.md) for complete da
 
 ---
 
-## Authentication (Basic Auth)
+## Authentication (Session Cookie + Basic Auth)
 
-The API is protected with HTTP Basic Authentication using [Flask-HTTPAuth](https://flask-httpauth.readthedocs.io/en/latest/).
+The API uses [Flask-HTTPAuth](https://flask-httpauth.readthedocs.io/en/latest/) and accepts two authentication methods on every protected endpoint:
+
+- **Session cookie** (frontend): `POST /auth/login` sets the `numo_session` cookie (signed Flask session, `HttpOnly`, `SameSite=Lax`, `Secure` unless `APP_ENV=development`)
+- **HTTP Basic Auth** (cURL/scripts): `Authorization: Basic ...` header. If present, it takes precedence over the cookie
 
 ### Backend Implementation
 
 - **Credentials**: Stored in environment variables `NUMO_USERNAME` and `NUMO_PASSWORD` (defaults: both `admin`)
-- **Auth Module**: [backend/app/http/auth.py](backend/app/http/auth.py) - Handles credential verification
-- **Verification**: `@auth.verify_password` callback validates username/password against environment variables
-- **Protection**: All endpoints except `GET /version` are protected with `@auth.login_required` decorator
+- **Auth Module**: [backend/app/http/auth.py](backend/app/http/auth.py) - Credential verification (constant-time) and session helpers
+- **Verification**: `@auth.verify_password` validates Basic Auth credentials or, when there is no `Authorization` header, the session cookie
+- **Session**: Stores only the username and a fingerprint of the configured credentials (never the password). Changing `NUMO_USERNAME`/`NUMO_PASSWORD` or `NUMO_SECRET_KEY` invalidates all sessions
+- **CSRF**: Cookie-authenticated `POST`/`PUT`/`PATCH`/`DELETE` requests must carry an `Origin` header listed in `ALLOWED_ORIGINS`, otherwise they get 401
+- **Auth Endpoints**: `POST /auth/login`, `POST /auth/logout` (public) and `GET /auth/verify` (protected) in [backend/app/routes/system.py](backend/app/routes/system.py)
+- **Protection**: All endpoints except `GET /version`, `POST /auth/login` and `POST /auth/logout` are protected with `@auth.login_required`
 - **Public Endpoint**: `GET /version` (health check) remains public for monitoring
 
 ### Frontend Implementation
 
-- **AuthContext**: [frontend/src/contexts/AuthContext.tsx](frontend/src/contexts/AuthContext.tsx) - Manages credentials in localStorage
+- **AuthContext**: [frontend/src/contexts/AuthContext.tsx](frontend/src/contexts/AuthContext.tsx) - Exposes `status` (`loading`/`authenticated`/`unauthenticated`/`disconnected`), `username`, `login()` and `logout()`
 - **LoginModal**: [frontend/src/components/Auth/LoginModal.tsx](frontend/src/components/Auth/LoginModal.tsx) - Modal form for credential entry
-- **API Client**: [frontend/src/services/apiClient.ts](frontend/src/services/apiClient.ts) - Automatically includes `Authorization: Basic` header
-- **Credentials Storage**: Persisted in localStorage with key `NUMO_AUTH` (format: `{username, password}`)
+- **API Client**: [frontend/src/services/apiClient.ts](frontend/src/services/apiClient.ts) - Sends every request with `credentials: 'include'` so the browser attaches the cookie
+- **Credentials Storage**: None. The frontend **never stores credentials** (no localStorage/sessionStorage); the session lives in the `HttpOnly` cookie, which JavaScript cannot read
 
 ### Usage
 
-1. **First Load**: User sees LoginModal requesting username/password
-2. **Validation**: Frontend validates credentials by attempting GET `/version`
-3. **Storage**: Valid credentials are saved to localStorage
-4. **Requests**: All subsequent API calls include the Authorization header automatically
-5. **401 Handling**: If credentials become invalid, user is prompted to re-login
+1. **First Load**: Frontend calls `GET /auth/verify`; with a valid cookie the user goes straight to the app
+2. **Login**: Otherwise the LoginModal is shown and posts the credentials to `POST /auth/login`
+3. **Requests**: The browser sends the session cookie automatically
+4. **401 Handling**: Any 401 (expired session, changed password) sends the user back to the LoginModal
+5. **Logout**: "Cerrar sesión" in the header menu calls `POST /auth/logout`
 
 ### Environment Variables
 
 ```bash
 # Backend
-NUMO_USERNAME=admin          # Username for Basic Auth (default: admin)
-NUMO_PASSWORD=secret123      # Password for Basic Auth (default: admin)
+NUMO_USERNAME=admin          # Username (default: admin)
+NUMO_PASSWORD=secret123      # Password (default: admin)
+NUMO_SECRET_KEY=...          # Signs the session cookie. If unset, a random key is used and sessions are lost on restart
+NUMO_SESSION_DAYS=30         # Session lifetime in days (default: 30)
 ```
 
 ### Testing with cURL
@@ -160,6 +168,10 @@ curl http://localhost:8080/debits
 
 # With valid auth → 200 OK
 curl -H "Authorization: Basic $(echo -n 'admin:secret123' | base64)" http://localhost:8080/debits
+
+# Session cookie (what the frontend does)
+curl -c cookies.txt -H 'Content-Type: application/json' -d '{"username":"admin","password":"secret123"}' http://localhost:8080/auth/login
+curl -b cookies.txt http://localhost:8080/debits
 
 # Health check (no auth required)
 curl http://localhost:8080/version

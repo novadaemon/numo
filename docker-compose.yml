@@ -13,6 +13,8 @@ services:
       FLASK_DEBUG: ${FLASK_DEBUG:-0}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
       DATABASE_URL: sqlite:////app/data/numo.db
+      NUMO_SECRET_KEY: ${NUMO_SECRET_KEY:-}
+      NUMO_SESSION_DAYS: ${NUMO_SESSION_DAYS:-30}
     volumes:
       - ./backend:/app
     networks:

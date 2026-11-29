@@ -47,6 +47,30 @@ cd frontend
 npm run build
 ```
 
+## 🌱 Seeders (Datos de Ejemplo)
+
+Los seeders cargan datos de ejemplo en la base de datos a partir de los archivos YAML de [backend/seeders/](./backend/seeders/). Se ejecutan dentro del contenedor del backend (debe estar levantado con `docker-compose up`):
+
+```bash
+docker-compose exec -T backend python seeders/seed.py
+```
+
+> ⚠️ **El seeder es destructivo**: elimina todas las tablas (`drop_all`), las vuelve a crear y carga los datos de los YAML. Cualquier dato existente se pierde. Si quieres conservarlo, haz antes una copia de `backend/data/numo.db`.
+
+Datos que se cargan:
+
+| Archivo          | Contenido           |
+| ---------------- | ------------------- |
+| `categories.yml` | Categorías de gasto |
+| `places.yml`     | Lugares             |
+| `concepts.yml`   | Conceptos           |
+| `debits.yml`     | Gastos de ejemplo   |
+| `credits.yml`    | Ingresos de ejemplo |
+
+Los gastos e ingresos que no indican `expensed_at` / `credited_at` en el YAML se crean con la fecha del día en que se ejecuta el seeder, por lo que aparecen en el dashboard del mes actual.
+
+Para personalizar los datos, edita los YAML y vuelve a ejecutar el comando. Más detalles en [backend/seeders/README.md](./backend/seeders/README.md).
+
 ## 🧪 Tests del Backend
 
 Los tests usan **pytest** y se ejecutan dentro del contenedor del backend (debe estar levantado con `docker-compose up`):
@@ -126,17 +150,21 @@ Variables disponibles:
 - `APP_ENV` - Ambiente de la aplicación, se devuelve en `GET /version` (development/production; default: production, development en docker-compose)
 - `FLASK_DEBUG` - Modo debug de Flask con auto-reload al guardar cambios (`1` activado, `0` desactivado; default: 0). Solo para desarrollo
 - `VITE_API_URL` - URL de la API para el frontend
-- `NUMO_USERNAME` - Usuario para autenticación Basic Auth (default: admin)
-- `NUMO_PASSWORD` - Contraseña para autenticación Basic Auth (default: admin)
+- `VITE_CURRENCY` - Código de moneda ISO 4217 para mostrar los importes (ej. `UYU`, `USD`, `EUR`; default: UYU). Requiere reiniciar el servidor de Vite o recompilar el frontend
+- `NUMO_USERNAME` - Usuario para autenticación (default: admin)
+- `NUMO_PASSWORD` - Contraseña para autenticación (default: admin)
+- `NUMO_SECRET_KEY` - Clave para firmar la cookie de sesión (genérala con `python3 -c "import secrets; print(secrets.token_hex(32))"`)
+- `NUMO_SESSION_DAYS` - Duración de la sesión en días (default: 30)
 
 ## 🔐 Autenticación
 
-La API está protegida con **HTTP Basic Authentication**:
+La API acepta dos formas de autenticación:
 
-- **Todos los endpoints** requieren autenticación (excepto `GET /version`)
+- **Cookie de sesión** (frontend): `POST /auth/login` emite la cookie `numo_session` (`HttpOnly`, `SameSite=Lax`). El frontend **no guarda las credenciales** en el navegador
+- **HTTP Basic Auth** (cURL/scripts): `Authorization: Basic <base64(username:password)>`
+- **Todos los endpoints** requieren autenticación (excepto `GET /version`, `POST /auth/login` y `POST /auth/logout`)
 - **Credenciales** se configuran via variables de entorno: `NUMO_USERNAME` y `NUMO_PASSWORD`
-- **Frontend** pide las credenciales en la primera carga y las guarda en localStorage
-- **Header requerido**: `Authorization: Basic <base64(username:password)>`
+- **`NUMO_SECRET_KEY`** firma la cookie de sesión; si no se define, las sesiones se pierden al reiniciar el backend
 
 ### Uso con cURL
 

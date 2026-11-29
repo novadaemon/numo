@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useDataRefresh } from '@/contexts'
+import { toLocalDateString } from '@/lib/utils'
 import { useDashboardData } from '@/hooks'
 import { creditsService } from '@/services'
 import { Credit } from '@/types'
@@ -65,8 +66,8 @@ export function TotalsWidget({ className = '' }: TotalsWidgetProps) {
         // Obtener ingresos del mes con fechas requeridas
         const response = await creditsService.getAll({
           page: 0,
-          from_date: startDate.toISOString().split('T')[0],
-          to_date: endDate.toISOString().split('T')[0],
+          from_date: toLocalDateString(startDate),
+          to_date: toLocalDateString(endDate),
           size: 100,
         })
 

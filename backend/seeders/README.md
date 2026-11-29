@@ -7,8 +7,8 @@ This directory contains YAML seeder files for populating the Numo database with 
 - **categories.yml** - Default expense categories
 - **places.yml** - Sample transaction locations
 - **concepts.yml** - Default income/transaction concepts
-- **debits.yml** - Sample expenses (20 entries for April 2026)
-- **credits.yml** - Sample income entries (2 entries for April 2026)
+- **debits.yml** - Sample expenses (20 entries, dated on the day the seeder runs)
+- **credits.yml** - Sample income entries (2 entries, dated on the day the seeder runs)
 
 ## How to Run
 
