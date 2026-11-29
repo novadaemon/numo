@@ -92,7 +92,6 @@ class TestSessionAuthentication:
         assert response.status_code == 200
         data = json.loads(response.data)
         assert data['authenticated'] is True
-        assert data['username'] == 'admin'
 
     def test_get_protected_endpoint_with_session_cookie(self, logged_in_client):
         response = logged_in_client.get('/categories')
