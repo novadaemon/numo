@@ -10,55 +10,26 @@ import {
   MonthlyExpensesPage,
   PlacesPage,
 } from '@/pages'
-import { apiClient } from '@/services'
 import { CircleDollarSign } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 
 function AppContent() {
-  const { isAuthenticated, username, password, clearCredentials } = useAuth()
-  const [status, setStatus] = useState<string>('idle')
+  const { status } = useAuth()
 
-  // Set credentials and check health when authenticated
-  useEffect(() => {
-    const initializeAuth = async () => {
-      if (isAuthenticated && username && password) {
-        console.log('AppContent: Setting credentials and checking health...')
-        // First, set credentials
-        apiClient.setCredentials(username, password)
-
-        // Then check health
-        try {
-          console.log('AppContent: Checking health with credentials...')
-          await apiClient.health()
-          console.log('AppContent: Health check passed')
-          setStatus('connected')
-        } catch (error: unknown) {
-          console.error('AppContent: Health check failed:', error)
-          const err = error as { status?: number }
-          // If 401 Unauthorized, clear credentials and require re-login
-          if (err?.status === 401) {
-            console.log(
-              'AppContent: Unauthorized (401), clearing credentials and showing LoginModal'
-            )
-            clearCredentials()
-            // Don't set status to 'disconnected' - just let isAuthenticated=false trigger re-render to show LoginModal
-            setStatus('idle')
-          } else {
-            // For other errors (network, 5xx, etc.), show disconnected screen
-            console.log('AppContent: Server error, showing disconnected screen')
-            setStatus('disconnected')
-          }
-        }
-      }
-    }
-
-    initializeAuth()
-  }, [isAuthenticated, username, password, clearCredentials])
+  // Checking the session cookie
+  if (status === 'loading') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600"></div>
+          <p className="text-gray-600">Conectando...</p>
+        </div>
+      </div>
+    )
+  }
 
   // Show login modal if not authenticated
-  if (!isAuthenticated) {
-    console.log('AppContent: Not authenticated, showing LoginModal')
+  if (status === 'unauthenticated') {
     return <LoginModal />
   }
 
@@ -79,17 +50,6 @@ function AppContent() {
             className="w-full rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white transition hover:bg-indigo-700">
             Reintentar
           </button>
-        </div>
-      </div>
-    )
-  }
-
-  if (status !== 'connected') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600"></div>
-          <p className="text-gray-600">Conectando...</p>
         </div>
       </div>
     )

@@ -35,6 +35,7 @@ paths:
         - Categories
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Retrieve a list of all expense categories with optional pagination
       parameters:
         - name: page
@@ -66,6 +67,7 @@ paths:
         - Categories
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Create a new expense category
       requestBody:
         required: true
@@ -101,6 +103,7 @@ paths:
         - Categories
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: categoryId
           in: path
@@ -128,6 +131,7 @@ paths:
         - Categories
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: categoryId
           in: path
@@ -172,6 +176,7 @@ paths:
         - Categories
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: categoryId
           in: path
@@ -196,6 +201,7 @@ paths:
         - Concepts
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Retrieve a list of all expense concepts with optional pagination, sorting, or search filtering. When 'q' parameter is provided, returns a flat array for autocomplete/search use. Without 'q', returns a paginated response.
       parameters:
         - name: q
@@ -252,6 +258,7 @@ paths:
         - Concepts
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Create a new expense concept
       requestBody:
         required: true
@@ -287,6 +294,7 @@ paths:
         - Concepts
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: conceptId
           in: path
@@ -314,6 +322,7 @@ paths:
         - Concepts
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: conceptId
           in: path
@@ -359,6 +368,7 @@ paths:
         - Concepts
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: conceptId
           in: path
@@ -383,6 +393,7 @@ paths:
         - Places
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Retrieve a list of all transaction places/locations with optional pagination, sorting, or search filtering. When 'q' parameter is provided, returns a flat array sorted by name for combobox/search use. Without 'q', returns a paginated response.
       parameters:
         - name: q
@@ -439,6 +450,7 @@ paths:
         - Places
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Create a new transaction place/location
       requestBody:
         required: true
@@ -474,6 +486,7 @@ paths:
         - Places
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: placeId
           in: path
@@ -501,6 +514,7 @@ paths:
         - Places
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: placeId
           in: path
@@ -545,6 +559,7 @@ paths:
         - Places
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: placeId
           in: path
@@ -569,6 +584,7 @@ paths:
         - Debits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Retrieve a list of all expenses (debits) with optional pagination and filtering
       parameters:
         - name: page
@@ -690,6 +706,7 @@ paths:
         - Debits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Create a new expense (debit)
       requestBody:
         required: true
@@ -725,6 +742,7 @@ paths:
         - Debits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: |
         Returns every expense (debit) whose expensed_at falls within the given
         year and month. The result is not paginated. Debits are ordered by
@@ -772,6 +790,7 @@ paths:
         - Debits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: debitId
           in: path
@@ -799,6 +818,7 @@ paths:
         - Debits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: debitId
           in: path
@@ -861,6 +881,7 @@ paths:
         - Debits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: debitId
           in: path
@@ -885,6 +906,7 @@ paths:
         - Credits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Retrieve a list of all income (credits) with optional pagination and filtering
       parameters:
         - name: page
@@ -975,6 +997,7 @@ paths:
         - Credits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       description: Create a new income (credit)
       requestBody:
         required: true
@@ -1004,6 +1027,7 @@ paths:
         - Credits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: creditId
           in: path
@@ -1031,6 +1055,7 @@ paths:
         - Credits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: creditId
           in: path
@@ -1076,6 +1101,7 @@ paths:
         - Credits
       security:
         - BasicAuth: []
+        - CookieAuth: []
       parameters:
         - name: creditId
           in: path
@@ -1107,24 +1133,81 @@ paths:
               schema:
                 $ref: "#/components/schemas/VersionInfo"
 
+  /auth/login:
+    post:
+      summary: Log in
+      operationId: login
+      tags:
+        - System
+      description: |
+        Validate the username and password and start a session. On success the response sets the
+        `numo_session` cookie (HttpOnly, SameSite=Lax, Secure outside development). The password is
+        never stored in the cookie. Browsers must send requests with credentials (`credentials: 'include'`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            example:
+              username: admin
+              password: secret123
+      responses:
+        "200":
+          description: Login successful, session cookie set
+          headers:
+            Set-Cookie:
+              description: Signed session cookie
+              schema:
+                type: string
+                example: numo_session=eyJ1c2VyIjoiYWRtaW4ifQ...; Expires=Tue, 29 Dec 2026 13:29:52 GMT; HttpOnly; Path=/; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid username or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: Missing username or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+
+  /auth/logout:
+    post:
+      summary: Log out
+      operationId: logout
+      tags:
+        - System
+      description: End the session by clearing the `numo_session` cookie. Succeeds even without a session.
+      responses:
+        "204":
+          description: Session ended, cookie cleared
+
   /auth/verify:
     get:
-      summary: Verify authentication credentials
+      summary: Verify authentication
       operationId: verifyAuth
       tags:
         - System
       security:
         - BasicAuth: []
-      description: Verify that the provided HTTP Basic Authentication credentials are valid
+        - CookieAuth: []
+      description: Verify that the request is authenticated, either with the session cookie or with HTTP Basic Authentication credentials
       responses:
         "200":
-          description: Authentication credentials are valid
+          description: The request is authenticated
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthVerifyResponse"
         "401":
-          description: Invalid or missing authentication credentials
+          description: Invalid or missing authentication
           content:
             application/json:
               schema:
@@ -1144,7 +1227,15 @@ components:
     BasicAuth:
       type: http
       scheme: basic
-      description: HTTP Basic Authentication. Use username and password from environment variables NUMO_USERNAME and NUMO_PASSWORD.
+      description: HTTP Basic Authentication. Use username and password from environment variables NUMO_USERNAME and NUMO_PASSWORD. Intended for scripts and cURL.
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: numo_session
+      description: |
+        Session cookie obtained from POST /auth/login (used by the frontend). It is HttpOnly and signed with NUMO_SECRET_KEY,
+        expires after NUMO_SESSION_DAYS days (default 30) and is invalidated when NUMO_USERNAME or NUMO_PASSWORD change.
+        CSRF protection: POST/PUT/PATCH/DELETE requests authenticated with the cookie must send an `Origin` header listed in ALLOWED_ORIGINS, otherwise they get 401.
 
   schemas:
     Category:
@@ -1571,6 +1662,37 @@ components:
         message:
           type: string
           description: Status message
+        username:
+          type: string
+          description: Authenticated username
       required:
         - authenticated
         - message
+        - username
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          format: password
+      required:
+        - username
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+          example: true
+        username:
+          type: string
+          example: admin
+      required:
+        - authenticated
+        - username

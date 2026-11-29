@@ -3,9 +3,11 @@ Rutas para información del sistema (versión, health check, etc).
 """
 
 import os
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
+from marshmallow import ValidationError
 from pathlib import Path
-from ..http.auth import auth
+from ..http.auth import auth, check_credentials, end_session, start_session
+from ..http.validation import LoginSchema
 
 system_bp = Blueprint("system", __name__, url_prefix="")
 
@@ -39,23 +41,57 @@ def get_system_version():
     })
 
 
+@system_bp.route("/auth/login", methods=["POST"])
+def login():
+    """
+    Inicia sesión con usuario y contraseña.
+
+    Si las credenciales son válidas, emite la cookie de sesión `numo_session`
+    (HttpOnly, SameSite=Lax). La contraseña nunca se guarda en la cookie.
+
+    Returns:
+        200 con {"authenticated": true, "username": "..."},
+        401 si las credenciales no son válidas,
+        422 si faltan campos.
+    """
+    try:
+        data = LoginSchema().load(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return jsonify({"errors": err.messages}), 422
+
+    if not check_credentials(data["username"], data["password"]):
+        end_session()
+        return jsonify({"error": "Invalid username or password"}), 401
+
+    start_session(data["username"])
+    return jsonify({"authenticated": True, "username": data["username"]})
+
+
+@system_bp.route("/auth/logout", methods=["POST"])
+def logout():
+    """Cierra la sesión eliminando la cookie de sesión."""
+    end_session()
+    return "", 204
+
+
 @system_bp.route("/auth/verify", methods=["GET"])
 @auth.login_required
 def verify_auth():
     """
-    Verifica que las credenciales de autenticación son válidas.
-    Requiere Basic Auth. Si se llama exitosamente, las credenciales son válidas.
-    
+    Verifica que la petición está autenticada (cookie de sesión o Basic Auth).
+
     Returns:
         JSON con confirmación:
         {
             "authenticated": true,
-            "message": "Credentials verified"
+            "message": "Credentials verified",
+            "username": "admin"
         }
     """
     return jsonify({
         "authenticated": True,
-        "message": "Credentials verified"
+        "message": "Credentials verified",
+        "username": auth.current_user()
     })
 
 

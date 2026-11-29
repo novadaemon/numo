@@ -9,6 +9,7 @@ export class ApiClient {
   private baseURL: string
   private timeout: number
   private defaultHeaders: Record<string, string>
+  private unauthorizedHandler: (() => void) | null = null
 
   constructor(
     baseURL: string = API_CONFIG.baseURL,
@@ -21,18 +22,10 @@ export class ApiClient {
   }
 
   /**
-   * Set credentials for authentication
+   * Register a callback invoked whenever the API answers 401 (e.g. session expired)
    */
-  setCredentials(username: string, password: string): void {
-    const auth = btoa(`${username}:${password}`)
-    this.defaultHeaders['Authorization'] = `Basic ${auth}`
-  }
-
-  /**
-   * Clear credentials
-   */
-  clearCredentials(): void {
-    delete this.defaultHeaders['Authorization']
+  onUnauthorized(handler: (() => void) | null): void {
+    this.unauthorizedHandler = handler
   }
 
   /**
@@ -118,6 +111,8 @@ export class ApiClient {
     const init: RequestInit = {
       method,
       headers,
+      // Send the HttpOnly session cookie set by POST /auth/login
+      credentials: 'include',
     }
 
     if (body && (method === 'POST' || method === 'PUT')) {
@@ -137,6 +132,10 @@ export class ApiClient {
         ) as Error & { status?: number; data?: ApiError }
         error.status = response.status
         error.data = errorData
+
+        if (response.status === 401 && !endpoint.startsWith('/auth/')) {
+          this.unauthorizedHandler?.()
+        }
 
         throw error
       }
@@ -211,10 +210,23 @@ export class ApiClient {
   }
 
   /**
-   * Health check - tests authentication credentials by calling protected endpoint
+   * Log in: the backend validates the credentials and sets the session cookie
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async health(): Promise<any> {
+  async login(username: string, password: string): Promise<{ username: string }> {
+    return this.post('/auth/login', { username, password })
+  }
+
+  /**
+   * Log out: the backend clears the session cookie
+   */
+  async logout(): Promise<void> {
+    return this.post('/auth/logout')
+  }
+
+  /**
+   * Check whether the current session cookie is valid
+   */
+  async verifySession(): Promise<{ authenticated: boolean; username: string }> {
     return this.get('/auth/verify')
   }
 }
