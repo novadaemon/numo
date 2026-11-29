@@ -10,6 +10,12 @@ export const API_CONFIG = {
   },
 };
 
+export const CURRENCY_CONFIG = {
+  // ISO 4217 currency code (e.g. UYU, USD, EUR)
+  code: (import.meta.env.VITE_CURRENCY || 'UYU').trim().toUpperCase(),
+  locale: 'es-ES',
+};
+
 export const APP_CONFIG = {
   name: 'Numo',
   version: '1.0.0',
@@ -18,4 +24,5 @@ export const APP_CONFIG = {
 export default {
   api: API_CONFIG,
   app: APP_CONFIG,
+  currency: CURRENCY_CONFIG,
 };

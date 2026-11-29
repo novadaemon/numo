@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
+import { CURRENCY_CONFIG } from '@/config'
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
@@ -35,14 +37,32 @@ export function formatDate(dateString: string): string {
   })
 }
 
-/**
- * Formato de moneda: UYU con 2 decimales
- */
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-ES', {
+function createCurrencyFormatter(currency: string): Intl.NumberFormat {
+  return new Intl.NumberFormat(CURRENCY_CONFIG.locale, {
     style: 'currency',
-    currency: 'UYU',
+    currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(amount)
+  })
+}
+
+function getCurrencyFormatter(): Intl.NumberFormat {
+  try {
+    return createCurrencyFormatter(CURRENCY_CONFIG.code)
+  } catch {
+    console.warn(
+      `Invalid VITE_CURRENCY "${CURRENCY_CONFIG.code}", falling back to UYU`
+    )
+    return createCurrencyFormatter('UYU')
+  }
+}
+
+const currencyFormatter = getCurrencyFormatter()
+
+/**
+ * Formato de moneda con 2 decimales.
+ * La moneda se configura con VITE_CURRENCY en el .env (default: UYU)
+ */
+export function formatCurrency(amount: number): string {
+  return currencyFormatter.format(amount)
 }

@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // Read .env from the project root (shared with the backend)
+  envDir: resolve(import.meta.dirname, '..'),
   resolve: {
     alias: {
       '@': resolve(import.meta.dirname, './src'),

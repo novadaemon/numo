@@ -150,6 +150,7 @@ Variables disponibles:
 - `APP_ENV` - Ambiente de la aplicación, se devuelve en `GET /version` (development/production; default: production, development en docker-compose)
 - `FLASK_DEBUG` - Modo debug de Flask con auto-reload al guardar cambios (`1` activado, `0` desactivado; default: 0). Solo para desarrollo
 - `VITE_API_URL` - URL de la API para el frontend
+- `VITE_CURRENCY` - Código de moneda ISO 4217 para mostrar los importes (ej. `UYU`, `USD`, `EUR`; default: UYU). Requiere reiniciar el servidor de Vite o recompilar el frontend
 - `NUMO_USERNAME` - Usuario para autenticación Basic Auth (default: admin)
 - `NUMO_PASSWORD` - Contraseña para autenticación Basic Auth (default: admin)
 
