@@ -15,3 +15,34 @@ export function toLocalDateString(date: Date = new Date()): string {
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+/**
+ * Formato de fecha: DD/MM/YYYY (es-ES)
+ *
+ * IMPORTANTE: Parsear manualmente para evitar problemas de zona horaria.
+ * new Date("2026-04-29") en UTC-3 sería "2026-04-28" porque asume UTC.
+ * Solución: crear Date desde componentes de año/mes/día
+ */
+export function formatDate(dateString: string): string {
+  // Parsear "2026-04-29" a componentes
+  const [year, month, day] = dateString.split('-').map(Number)
+  // Crear Date con zona horaria local (no UTC)
+  const date = new Date(year, month - 1, day)
+  return date.toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+}
+
+/**
+ * Formato de moneda: UYU con 2 decimales
+ */
+export function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'UYU',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
