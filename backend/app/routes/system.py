@@ -85,13 +85,11 @@ def verify_auth():
         {
             "authenticated": true,
             "message": "Credentials verified",
-            "username": "admin"
         }
     """
     return jsonify({
         "authenticated": True,
         "message": "Credentials verified",
-        "username": auth.current_user()
     })
 
 

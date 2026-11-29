@@ -1662,13 +1662,9 @@ components:
         message:
           type: string
           description: Status message
-        username:
-          type: string
-          description: Authenticated username
       required:
         - authenticated
         - message
-        - username
 
     LoginRequest:
       type: object
